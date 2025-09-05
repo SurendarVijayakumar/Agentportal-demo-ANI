@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>USHG Portal - AI Sales & Compliance Copilot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .clear-demo-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .clear-demo-btn:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 0;
+            min-height: 700px;
+        }
+
+        .call-simulation {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .ai-agents-panel {
+            background: #2c3e50;
+            color: white;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .call-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .call-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #27ae60;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .conversation-area {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            min-height: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .agent-message {
+            background: #e8f5e8;
+            border-left: 4px solid #27ae60;
+        }
+
+        .customer-message {
+            background: #e8f0ff;
+            border-left: 4px solid #3498db;
+        }
+
+        .simulation-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .scenario-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .scenario-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .ai-agent {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .ai-agent.active {
+            border-color: #f39c12;
+            background: rgba(243, 156, 18, 0.2);
+            transform: scale(1.02);
+        }
+
+        .agent-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .agent-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #f39c12;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .agent-message-content {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.95em;
+            line-height: 1.4;
+        }
+
+        .compliance-warning {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .bonus-tracker {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            background: rgba(255, 255, 255, 0.3);
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #95a5a6;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .knowledge-card {
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button class="clear-demo-btn" onclick="clearDemo()">🔄 Clear Demo</button>
+            <h1>🤖 AI Sales & Compliance Copilot</h1>
+            <p>Real-time intelligent assistance for healthcare insurance agents</p>
+        </div>
+
+        <div class="main-content">
+            <div class="call-simulation">
+                <div class="call-header">
+                    <div class="call-status">
+                        <div class="status-indicator"></div>
+                        <span><strong>Live Call:</strong> Medicare Advantage Consultation</span>
+                    </div>
+                    <div>
+                        <strong>Agent:</strong> Sarah Johnson | <strong>Member:</strong> Robert Martinez (Age 67)
+                    </div>
+                </div>
+
+                <div class="conversation-area" id="conversation">
+                    <div class="message customer-message">
+                        <strong>Robert:</strong> Hi, I'm interested in learning about Medicare Advantage plans. I heard some of them are free?
+                    </div>
+                </div>
+
+                <div class="typing-indicator" id="typingIndicator">
+                    <span>AI is analyzing...</span>
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+
+                <div class="simulation-controls">
+                    <button class="scenario-btn" onclick="simulateCompliance()">🚨 Compliance Issue</button>
+                    <button class="scenario-btn" onclick="simulateBenefits()">📋 Explain Benefits</button>
+                    <button class="scenario-btn" onclick="simulateIncentive()">💰 Bonus Opportunity</button>
+                    <button class="scenario-btn" onclick="simulateKnowledge()">🔍 Find Documents</button>
+                </div>
+            </div>
+
+            <div class="ai-agents-panel">
+                <h2 style="margin-bottom: 30px; text-align: center;">🤖 AI Agents Dashboard</h2>
+
+                <div class="ai-agent" id="complianceAgent">
+                    <div class="agent-title">
+                        <div class="agent-icon">🛡️</div>
+                        Compliance Coach
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">98%</div>
+                        <div class="metric-label">Compliance Score</div>
+                    </div>
+                    <div class="agent-message-content">
+                        Monitoring call for CMS compliance... Ready to provide real-time guidance.
+                    </div>
+                </div>
+
+                <div class="ai-agent" id="benefitAgent">
+                    <div class="agent-title">
+                        <div class="agent-icon">📊</div>
+                        Benefit Explainer
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">47</div>
+                        <div class="metric-label">Plans Available</div>
+                    </div>
+                    <div class="agent-message-content">
+                        Ready to explain benefits in plain English for member's zip code 33101.
+                    </div>
+                </div>
+
+                <div class="ai-agent" id="incentiveAgent">
+                    <div class="agent-title">
+                        <div class="agent-icon">🎯</div>
+                        Incentive Tracker
+                    </div>
+                    <div class="bonus-tracker">
+                        <strong>Current Progress: Tier 1 → Tier 2</strong>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                        </div>
+                        <small>2 more ancillary sales needed: +$600 bonus</small>
+                    </div>
+                    <div class="agent-message-content">
+                        Tracking your path to next bonus tier. Great progress this month!
+                    </div>
+                </div>
+
+                <div class="ai-agent" id="knowledgeAgent">
+                    <div class="agent-title">
+                        <div class="agent-icon">🔍</div>
+                        Knowledge Finder
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">< 2s</div>
+                        <div class="metric-label">Avg Search Time</div>
+                    </div>
+                    <div class="agent-message-content">
+                        Access to 12,000+ documents and forms. Ready to find exactly what you need.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let messageCount = 1;
+
+        function addMessage(content, isAgent = true, delay = 1000) {
+            return new Promise(resolve => {
+                setTimeout(() => {
+                    const conversation = document.getElementById('conversation');
+                    const message = document.createElement('div');
+                    message.className = `message ${isAgent ? 'agent-message' : 'customer-message'}`;
+                    message.innerHTML = content;
+                    conversation.appendChild(message);
+                    conversation.scrollTop = conversation.scrollHeight;
+                    resolve();
+                }, delay);
+            });
+        }
+
+        function showTyping() {
+            document.getElementById('typingIndicator').style.display = 'flex';
+        }
+
+        function hideTyping() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function activateAgent(agentId) {
+            // Remove active class from all agents
+            document.querySelectorAll('.ai-agent').forEach(agent => {
+                agent.classList.remove('active');
+            });
+            // Add active class to specified agent
+            document.getElementById(agentId).classList.add('active');
+        }
+
+        function updateAgentMessage(agentId, message) {
+            const agent = document.getElementById(agentId);
+            const messageContent = agent.querySelector('.agent-message-content');
+            messageContent.innerHTML = message;
+        }
+
+        async function simulateCompliance() {
+            showTyping();
+            activateAgent('complianceAgent');
+            
+            await addMessage('<strong>Sarah:</strong> Yes, we have several free Medicare Advantage plans available!', true, 500);
+            hideTyping();
+            
+            // Compliance warning
+            const conversation = document.getElementById('conversation');
+            const warning = document.createElement('div');
+            warning.className = 'compliance-warning';
+            warning.innerHTML = '<strong>⚠️ COMPLIANCE ALERT:</strong> Avoid using "free" - use CMS-compliant language instead';
+            conversation.appendChild(warning);
+            
+            updateAgentMessage('complianceAgent', '🚨 <strong>Real-time correction needed:</strong><br>"Please rephrase as \'$0 premium plan options available\' to comply with CMS guidelines. The word \'free\' is prohibited in Medicare sales."');
+            
+            setTimeout(async () => {
+                await addMessage('<strong>Sarah:</strong> Let me rephrase that - we have several $0 premium Medicare Advantage plan options available for you to consider.', true, 1000);
+                updateAgentMessage('complianceAgent', '✅ <strong>Compliant language used.</strong><br>Call compliance maintained. Continue monitoring for CMS guidelines.');
+            }, 2000);
+        }
+
+        async function simulateBenefits() {
+            showTyping();
+            activateAgent('benefitAgent');
+            
+            await addMessage('<strong>Robert:</strong> What does the vision coverage actually mean for me? I need glasses.', false, 500);
+            hideTyping();
+            
+            updateAgentMessage('benefitAgent', '🔍 <strong>Analyzing member needs...</strong><br>Preparing plain-English explanation for vision benefits specific to glasses coverage.');
+            
+            setTimeout(async () => {
+                const knowledgeCard = `
+                    <div class="knowledge-card">
+                        <strong>💡 AI Benefit Explanation Ready:</strong><br>
+                        "This plan covers 80% of vision care costs after your $50 deductible. For glasses: You pay $50 deductible once per year, then 20% of the cost. Average savings: $200-400 annually."
+                    </div>
+                `;
+                await addMessage(`<strong>Sarah:</strong> Great question! ${knowledgeCard} Let me break down your vision coverage: You'll have a $50 annual deductible for vision care, and after that, the plan covers 80% of costs. For glasses specifically, you'll pay just 20% of the cost after your deductible. Most members save $200-400 per year on their vision needs.`, true, 1000);
+                
+                updateAgentMessage('benefitAgent', '✅ <strong>Benefit explained successfully.</strong><br>Member-specific calculation provided. Ready for follow-up questions.');
+            }, 2000);
+        }
+
+        async function simulateIncentive() {
+            showTyping();
+            activateAgent('incentiveAgent');
+            
+            updateAgentMessage('incentiveAgent', '📈 <strong>Opportunity detected!</strong><br>Member profile suggests dental add-on eligibility. This could move you to Tier 2 bonus (+$600).');
+            
+            setTimeout(async () => {
+                hideTyping();
+                await addMessage(`<strong>Sarah:</strong> Robert, based on your needs, you might also be interested in our dental add-on. It's very popular with our members and provides excellent value.`, true, 1000);
+                
+                // Update progress bar
+                const progressFill = document.querySelector('.progress-fill');
+                progressFill.style.width = '85%';
+                
+                const bonusTracker = document.querySelector('.bonus-tracker');
+                bonusTracker.innerHTML = `
+                    <strong>🎉 Progress Update: Almost to Tier 2!</strong>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 85%"></div>
+                    </div>
+                    <small>1 more ancillary sale needed: +$600 bonus unlock!</small>
+                `;
+                
+                updateAgentMessage('incentiveAgent', '🎯 <strong>Excellent positioning!</strong><br>If this dental add-on closes, you\'ll hit Tier 2 bonus. Keep emphasizing value and member benefits.');
+            }, 1500);
+        }
+
+        async function simulateKnowledge() {
+            showTyping();
+            activateAgent('knowledgeAgent');
+            
+            await addMessage('<strong>Robert:</strong> Can you show me a comparison of the top plans in my area? I live in Miami, FL 33101.', false, 500);
+            
+            updateAgentMessage('knowledgeAgent', '🔍 <strong>Searching knowledge base...</strong><br>Finding Medicare Part D plans for zip code 33101. Accessing latest formulary data...');
+            
+            setTimeout(async () => {
+                hideTyping();
+                const knowledgeCard = `
+                    <div class="knowledge-card">
+                        <strong>📋 Smart Knowledge Result:</strong><br>
+                        Found: Top 3 Medicare Advantage plans for 33101<br>
+                        • Plan A: $0 premium, $2,800 max out-of-pocket<br>
+                        • Plan B: $25 premium, $3,400 max out-of-pocket<br>
+                        • Plan C: $0 premium, $4,500 max out-of-pocket
+                    </div>
+                `;
+                
+                await addMessage(`<strong>Sarah:</strong> Perfect! I have the latest comparison right here for your zip code. ${knowledgeCard} These are the three most popular plans in Miami. Would you like me to walk through the details of each one?`, true, 1000);
+                
+                updateAgentMessage('knowledgeAgent', '⚡ <strong>Knowledge delivered in 1.8 seconds!</strong><br>Documents found: Plan comparisons, formulary lists, provider networks. Ready for detailed plan analysis.');
+            }, 2000);
+        }
+
+        function clearDemo() {
+            // Clear conversation
+            const conversation = document.getElementById('conversation');
+            conversation.innerHTML = `
+                <div class="message customer-message">
+                    <strong>Robert:</strong> Hi, I'm interested in learning about Medicare Advantage plans. I heard some of them are free?
+                </div>
+            `;
+            
+            // Reset all agents to inactive
+            document.querySelectorAll('.ai-agent').forEach(agent => {
+                agent.classList.remove('active');
+            });
+            
+            // Reset agent messages
+            updateAgentMessage('complianceAgent', 'Monitoring call for CMS compliance... Ready to provide real-time guidance.');
+            updateAgentMessage('benefitAgent', 'Ready to explain benefits in plain English for member\'s zip code 33101.');
+            updateAgentMessage('knowledgeAgent', 'Access to 12,000+ documents and forms. Ready to find exactly what you need.');
+            
+            // Reset incentive tracker
+            const progressFill = document.querySelector('.progress-fill');
+            progressFill.style.width = '65%';
+            
+            const bonusTracker = document.querySelector('.bonus-tracker');
+            bonusTracker.innerHTML = `
+                <strong>Current Progress: Tier 1 → Tier 2</strong>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 65%"></div>
+                </div>
+                <small>2 more ancillary sales needed: +$600 bonus</small>
+            `;
+            
+            updateAgentMessage('incentiveAgent', 'Tracking your path to next bonus tier. Great progress this month!');
+            
+            hideTyping();
+        }
+
+        // Initialize demo with a subtle animation
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.ai-agent').forEach((agent, index) => {
+                    setTimeout(() => {
+                        agent.style.transform = 'translateX(0)';
+                        agent.style.opacity = '1';
+                    }, index * 200);
+                });
+            }, 500);
+        });
+    </script>
+</body>
+</html>
